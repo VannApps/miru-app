@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "Miru",
+    "slug": "miru",
+    "version": "3.5.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#191932"
+    },
+    "updates": {
+      "url": "https://miru-server.vannapps.com/api/manifest",
+      "enabled": true,
+      "fallbackToCacheTimeout": 10000
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.vannapps.miru"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7e6402e9-994c-4ed4-83b6-01b01c41d248"
+      }
+    },
+    "owner": "vannapps",
+    "githubUrl": "https://github.com/Vann-Dev/miru",
+    "androidStatusBar": {
+      "barStyle": "dark-content"
+    },
+    "runtimeVersion": "1"
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-9042235887207452~7771183113"
+  }
+}

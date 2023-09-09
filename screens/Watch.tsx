@@ -1,0 +1,436 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Dimensions, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View, BackHandler } from "react-native";
+import { Video, ResizeMode } from 'expo-av';
+import "../styles";
+import Loading from "../components/Loading";
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { addToWatchHistory } from "../lib/watchHistory";
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { fetchWatch } from "../lib/fetchData";
+import BannerAds from "../components/BannerAds";
+import VideoPlayer from 'expo-video-player'
+import { StatusBar, setStatusBarHidden } from 'expo-status-bar'
+import { SafeAreaView } from "react-native-safe-area-context";
+import { addToLikedAnime, getLikedAnime, removeFromLikedAnime } from "../lib/likedAnime";
+import { useKeepAwake } from 'expo-keep-awake';
+import Modal from 'react-native-modal';
+import { FlatList } from "react-native-gesture-handler";
+import { postComment } from "../lib/fetchUser";
+import Toast from 'react-native-toast-message';
+import { InterstitialAd, TestIds, AdEventType } from 'react-native-google-mobile-ads';
+
+interface videoUri {
+    url: string;
+    quality: string;
+}
+
+interface contentSource {
+    url: string;
+    quality: string
+}
+
+interface data {
+    info: info;
+    sources: contentSource[];
+    likes: number;
+    views: number;
+    comments: comment[];
+}
+
+interface comment {
+    id: string;
+    date: string;
+    content: string;
+    user: user;
+    edited: boolean;
+}
+
+interface user {
+    id: string;
+    name: string;
+}
+
+interface info {
+    id: string;
+    title: string;
+    image: string;
+    genres: string[],
+    episodes: episode[]
+}
+
+interface episode {
+    id: string;
+    number: number;
+}
+
+const interstitial = InterstitialAd.createForAdRequest(__DEV__ ? TestIds.INTERSTITIAL : "ca-app-pub-9042235887207452/4117709643", {
+    requestNonPersonalizedAdsOnly: true,
+});
+
+export default function Watch({ navigation, route }) {
+    useKeepAwake();
+
+    const [currentId, setCurrentId] = useState()
+    const [videoUri, setVideoUri] = useState<videoUri>()
+    const [data, setData] = useState<data>()
+    const [randomComment, setRandomComment] = useState<comment>()
+
+    const videoRef = useRef(null);
+    const { id } = route.params;
+    const [loading, setLoading] = useState(false)
+    const [inFullscreen, setInFullscreen] = useState(false)
+    const [liked, setLiked] = useState(false)
+    const [showComment, setShowComment] = useState(false)
+    const [comment, setComment] = useState("")
+    const scrollRef = useRef()
+
+    const [loaded, setLoaded] = useState(false);
+    const [interstitialShowed, setInterstitialShow] = useState(false)
+
+    useEffect(() => {
+        const unsubscribe = interstitial.addAdEventListener(AdEventType.LOADED, () => {
+            setLoaded(true);
+        });
+
+        // Start loading the interstitial straight away
+        interstitial.load();
+
+        // Unsubscribe from events on unmount
+        return unsubscribe;
+    }, []);
+
+    useEffect(() => {
+        setCurrentId(id)
+        fetchData();
+    }, [id]);
+
+    useEffect(() => {
+        const backHandler = BackHandler.addEventListener(
+            'hardwareBackPress',
+            exitFullscreen
+        );
+
+        return () => backHandler.remove();
+    }, [])
+
+    const exitFullscreen = () => {
+        (async () => {
+            setStatusBarHidden(false, 'fade')
+            setInFullscreen(false)
+            await ScreenOrientation.unlockAsync()
+        })();
+
+        return false
+    }
+
+    async function fetchData() {
+        const response = await fetchWatch(id) as data
+        setData({
+            ...response,
+            info: {
+                ...response.info,
+                episodes: [...response.info.episodes].reverse(),
+            },
+        });
+
+        setRandomComment(response.comments[Math.floor(Math.random() * response.comments.length)])
+        setVideoUri(response.sources[0])
+
+        const likedAnime = await getLikedAnime()
+        setLiked(likedAnime.includes(id))
+    }
+
+    async function like() {
+        if (loading) return
+
+        setLoading(true)
+
+        if (!liked) {
+            addToLikedAnime(currentId).then(() => {
+                setLiked(true)
+                setData((current) => ({ ...current, likes: current.likes + 1 }))
+            })
+        }
+
+        if (liked) {
+            removeFromLikedAnime(currentId).then(() => {
+                setLiked(false)
+                setData((current) => ({ ...current, likes: current.likes - 1 }))
+            })
+        }
+
+        setLoading(false)
+    }
+
+    async function changeEpisode(id) {
+        if (loading) return;
+
+        setLoading(true)
+
+        const response = await fetchWatch(id) as data
+        setData({
+            ...response,
+            info: {
+                ...response.info,
+                episodes: [...response.info.episodes].reverse(),
+            },
+        });
+
+        setRandomComment(response.comments[Math.floor(Math.random() * response.comments.length)])
+        setVideoUri(response.sources[0])
+
+        const likedAnime = await getLikedAnime()
+        setLiked(likedAnime.includes(id))
+
+        setCurrentId(id)
+
+        setLoading(false)
+    }
+
+    async function addComment() {
+        if (comment === "" || !comment) return;
+        if (loading) return;
+
+        setLoading(true)
+
+        setData({
+            ...data,
+            comments: [
+                ...data.comments,
+                {
+                    id: "newComment",
+                    content: comment,
+                    date: new Date().toISOString(),
+                    user: {
+                        id: "newCommentUser",
+                        name: "You"
+                    },
+                    edited: false
+                }
+            ]
+        });
+
+        Toast.show({
+            type: 'info',
+            text1: "Comment posted, please wait up to 5 minutes until comment show up",
+            position: 'top',
+            visibilityTime: 2000,
+            autoHide: true,
+            onPress() {
+                Toast.hide()
+            },
+        });
+
+        setComment("")
+
+        await postComment(currentId, comment)
+
+        setLoading(false)
+    }
+
+    function truncateText(text, long) {
+        const words = text.split(" ");
+        if (words.length > long) {
+            return words.slice(0, long - 1).join(" ") + " ...";
+        }
+        return text;
+    }
+
+    function getRelativeTime(isoDate: string) {
+        const dateObject: any = new Date(isoDate);
+        const currentDate: any = new Date();
+
+        const timeDifferenceInSeconds = Math.floor((currentDate - dateObject) / 1000);
+
+        if (timeDifferenceInSeconds < 60) {
+            return 'now';
+        } else if (timeDifferenceInSeconds < 3600) {
+            const minutes = Math.floor(timeDifferenceInSeconds / 60);
+            return `${minutes}m`;
+        } else if (timeDifferenceInSeconds < 86400) {
+            const hours = Math.floor(timeDifferenceInSeconds / 3600);
+            return `${hours}h`;
+        } else if (timeDifferenceInSeconds < 604800) {
+            const days = Math.floor(timeDifferenceInSeconds / 86400);
+            return `${days}d`;
+        } else if (timeDifferenceInSeconds >= 604800) {
+            const weeks = Math.floor(timeDifferenceInSeconds / 604800);
+            return `${weeks}w`;
+        }
+    }
+
+    if (!data || !videoUri) {
+        return (
+            <Loading />
+        )
+    }
+
+    if (loaded && !interstitialShowed) {
+        interstitial.show()
+        setInterstitialShow(true)
+    }
+
+    return (
+        <ScrollView stickyHeaderIndices={[0]}>
+            <SafeAreaView>
+                <VideoPlayer
+                    videoProps={{
+                        ref: videoRef,
+                        shouldPlay: true,
+                        resizeMode: ResizeMode.CONTAIN,
+                        source: {
+                            uri: videoUri.url,
+                        },
+                        onLoad: () => addToWatchHistory({ id: data.info.id, title: data.info.title, episode: data.info.episodes.filter(eps => eps.id == currentId)[0], image: data.info.image }),
+                    }}
+                    fullscreen={{
+                        inFullscreen: inFullscreen,
+                        enterFullscreen: async () => {
+                            setStatusBarHidden(true, 'fade')
+                            setInFullscreen(true)
+                            await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+                        },
+                        exitFullscreen: async () => {
+                            setStatusBarHidden(false, 'fade')
+                            setInFullscreen(false)
+                            await ScreenOrientation.unlockAsync()
+                        },
+                    }}
+                    style={{
+                        videoBackgroundColor: 'black',
+                        height: inFullscreen ? Dimensions.get('window').width : 230,
+                        width: inFullscreen ? Dimensions.get('window').height : Dimensions.get('screen').width,
+                    }}
+                    slider={{ style: {}, visible: true, maximumTrackTintColor: "#23243B", minimumTrackTintColor: "#ffffff", tapToSeek: true, thumbTintColor: "#ffffff" }}
+                    header={
+                        <View className="p-2">
+                            <View className="flex flex-row justify-center items-center">
+                                <TouchableOpacity onPress={async () => [navigation.navigate('Info', { id: data.info.id }), await ScreenOrientation.unlockAsync()]}>
+                                    <MaterialCommunityIcons name="arrow-left" color={"#ffffff"} size={25} />
+                                </TouchableOpacity>
+                                <Text className="text-white ml-5 font-semibold text-lg">{truncateText(data.info.title, 4)}</Text>
+                            </View>
+                        </View>
+                    }
+                />
+            </SafeAreaView>
+
+            <View className="mt-2">
+                <BannerAds adId="watch" />
+            </View>
+
+            <View className="px-6 pt-6 pb-20">
+                <Text className="text-white font-bold text-lg mt-2">{data.info.title} - Episodes {data.info.episodes.filter(eps => eps.id === currentId)[0].number}</Text>
+                <View className="flex flex-row items-center gap-x-5 mt-3">
+                    <View className="flex flex-row items-center gap-x-2">
+                        <MaterialCommunityIcons name="eye" size={18} color="#ffffff" />
+                        <Text className="text-white font-bold">{data.views}</Text>
+                    </View>
+                    {
+                        liked ?
+                            <TouchableOpacity onPress={() => like()} className="flex flex-row items-center gap-x-2">
+                                <MaterialCommunityIcons name="thumb-up" size={18} color={"#ffffff"} />
+                                <Text className="text-white font-bold">{data.likes}</Text>
+                            </TouchableOpacity>
+                            :
+                            <TouchableOpacity onPress={() => like()} className="flex flex-row items-center gap-x-2">
+                                <MaterialCommunityIcons name="thumb-up-outline" size={18} color={"#ffffff"} />
+                                <Text className="text-white font-bold">{data.likes}</Text>
+                            </TouchableOpacity>
+                    }
+                </View>
+                <ScrollView showsHorizontalScrollIndicator={false} horizontal className="mt-6">
+                    <FlatList
+                        data={data.sources}
+                        keyExtractor={graph => graph.quality}
+                        horizontal
+                        scrollEnabled={false}
+                        renderItem={graph => (
+                            <TouchableOpacity style={{ marginLeft: graph.index === 0 ? 0 : 12 }} onPress={() => setVideoUri(graph.item)}>
+                                <View className={`${videoUri.quality === graph.item.quality ? "bg-[#484a7a]" : "bg-[#23243B]"} py-1 px-2 rounded-lg flex justify-center items-center`}>
+                                    <Text className="text-white text-base">{graph.item.quality}</Text>
+                                </View>
+                            </TouchableOpacity>
+                        )}
+
+                    />
+                </ScrollView>
+
+                <View className="mt-6">
+                    <Text className="text-white text-lg font-bold">Comments - {data.comments.length}</Text>
+                    <TouchableOpacity onPress={() => setShowComment(true)} className="bg-[#23243B] rounded-lg px-4 py-3 flex mt-2">
+                        {
+                            randomComment ?
+                                (
+                                    <View>
+                                        <Text className="text-white font-bold text-base">{randomComment.user.name} <Text className="text-xs text-white/50">{getRelativeTime(randomComment.date)} {randomComment.edited ? "(Edited)" : null}</Text></Text>
+                                        <Text className="text-white mt-0.5 text-sm">{truncateText(randomComment.content, 20)}</Text>
+                                    </View>
+                                )
+                                : (
+                                    <View className="px-6 rounded-lg flex flex-row items-center justify-between">
+                                        <Text className="text-[#ffffff59] text-base rounded-xl w-4/5 font-bold">
+                                            Add comment
+                                        </Text>
+                                    </View>
+                                )
+                        }
+
+                    </TouchableOpacity>
+                </View>
+
+                <Modal style={{ margin: 0, justifyContent: "flex-end" }} propagateSwipe scrollOffsetMax={100} isVisible={showComment} hideModalContentWhileAnimating onBackdropPress={() => setShowComment(false)} swipeDirection={["down"]} onSwipeComplete={() => setShowComment(false)}>
+                    <View className="bg-[#191932] rounded-t-3xl h-3/4 px-6">
+                        <View className="justify-center items-center mt-4">
+                            <View className="bg-white/70 w-1/4 h-2 rounded-3xl"></View>
+                        </View>
+
+                        <Text className="text-white text-lg font-bold mt-6">Comments - {data.comments.length}</Text>
+
+                        <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} className="grid gap-4 mt-2 mb-2">
+                            {
+                                data.comments.length > 0 ?
+                                    <FlatList
+                                        scrollEnabled={false}
+                                        data={data.comments}
+                                        keyExtractor={comment => comment.id}
+                                        renderItem={comment => (
+                                            <View className="bg-[#23243B] rounded-lg px-4 py-3 mt-2 flex">
+                                                <Text className="text-white font-bold text-base">{comment.item.user.name} <Text className="text-xs text-white/50">{getRelativeTime(comment.item.date)} {comment.item.edited ? "(Edited)" : null}</Text></Text>
+                                                <Text className="text-white mt-0.5 text-sm">{comment.item.content}</Text>
+                                            </View>
+                                        )}
+                                    />
+                                    : null
+                            }
+                        </ScrollView>
+
+                        <KeyboardAvoidingView className="bg-[#23243B] px-6 py-1 rounded-lg mb-4 flex flex-row items-center justify-between">
+                            <TextInput value={comment} onChangeText={(text) => setComment(text)} placeholderTextColor="#ffffff59" placeholder="Add or edit comment" className="text-white text-base py-1 rounded-xl w-4/5 font-bold" />
+                            <TouchableOpacity onPress={() => addComment()}>
+                                <MaterialCommunityIcons name="send" size={18} color="#ffffff59" />
+                            </TouchableOpacity>
+                        </KeyboardAvoidingView>
+                    </View>
+                </Modal>
+
+                <Text className="mt-8 text-xl text-white font-semibold">Episodes</Text>
+                <View className="">
+                    <FlatList
+                        data={data.info.episodes}
+                        keyExtractor={eps => eps.id}
+                        scrollEnabled={false}
+                        renderItem={eps => (
+                            <TouchableOpacity onPress={() => changeEpisode(eps.item.id)}>
+                                <View className={`${eps.item.id == currentId ? "bg-[#484a7a]" : "bg-[#23243B]"} px-6 py-4 mt-5 rounded-lg`}>
+                                    <Text className="text-white text-base font-semibold text-center">Episode {eps.item.number}</Text>
+                                </View>
+                            </TouchableOpacity>
+                        )}
+                    />
+                </View>
+            </View>
+            <StatusBar backgroundColor="#191932" />
+        </ScrollView>
+    );
+}
