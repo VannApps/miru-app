@@ -2,14 +2,14 @@
   "expo": {
     "name": "Miru",
     "slug": "miru",
-    "version": "3.5.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#191932"
+      "backgroundColor": "#161617"
     },
     "updates": {
       "url": "https://miru-server.vannapps.com/api/manifest",
@@ -61,8 +61,5 @@
       "barStyle": "dark-content"
     },
     "runtimeVersion": "1"
-  },
-  "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-9042235887207452~7771183113"
   }
 }
