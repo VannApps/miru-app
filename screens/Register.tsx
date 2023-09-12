@@ -136,14 +136,14 @@ export default function Register({ navigation }) {
                 <View className="mt-10 flex-row justify-center items-center">
                     <Text className="text-white text-center">Already have an account?</Text>
                     <Pressable onPress={() => navigation.navigate("Login")}>
-                        <Text className="text-violet-500 text-center ml-2 font-bold">Sign In</Text>
+                        <Text className="text-[#6B53FE] text-center ml-2 font-bold">Sign In</Text>
                     </Pressable>
                 </View>
 
             </ScrollView>
 
             <View className="px-6 mb-10">
-                <TouchableOpacity onPress={() => register()} className="bg-violet-500 rounded-full w-full mt-4">
+                <TouchableOpacity onPress={() => register()} className="bg-[#6B53FE] rounded-full w-full mt-4">
                     <Text className="text-center font-bold text-white text-base py-4">Sign Up</Text>
                 </TouchableOpacity>
             </View>

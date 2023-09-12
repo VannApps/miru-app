@@ -7,17 +7,17 @@ export default function Icon({ name, focused }) {
 
     if (name.toLowerCase() === "search") {
         return (
-            <MaterialCommunityIcons name={"magnify"} color={focused ? "#23243B" : "#ffffff"} size={26} />
+            <MaterialCommunityIcons name={"magnify"} color={focused ? "#6B53FE" : "#ffffff"} size={26} />
         )
     }
 
     if (name.toLowerCase() === "saved") {
         return (
-            <MaterialCommunityIcons name={"book"} color={focused ? "#23243B" : "#ffffff"} size={26} />
+            <MaterialCommunityIcons name={"book"} color={focused ? "#6B53FE" : "#ffffff"} size={26} />
         )
     }
 
     return (
-        <MaterialCommunityIcons name={name.toLowerCase()} color={focused ? "#23243B" : "#ffffff"} size={26} />
+        <MaterialCommunityIcons name={name.toLowerCase()} color={focused ? "#6B53FE" : "#ffffff"} size={26} />
     )
 }

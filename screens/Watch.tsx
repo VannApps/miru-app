@@ -17,7 +17,7 @@ import Modal from 'react-native-modal';
 import { FlatList } from "react-native-gesture-handler";
 import { postComment } from "../lib/fetchUser";
 import Toast from 'react-native-toast-message';
-import { InterstitialAd, TestIds, AdEventType } from 'react-native-google-mobile-ads';
+import AppLovinMAX from 'react-native-applovin-max'
 
 interface videoUri {
     url: string;
@@ -63,9 +63,7 @@ interface episode {
     number: number;
 }
 
-const interstitial = InterstitialAd.createForAdRequest(__DEV__ ? TestIds.INTERSTITIAL : "ca-app-pub-9042235887207452/4117709643", {
-    requestNonPersonalizedAdsOnly: true,
-});
+const interstitialId = "340571338666a7bb"
 
 export default function Watch({ navigation, route }) {
     useKeepAwake();
@@ -84,19 +82,47 @@ export default function Watch({ navigation, route }) {
     const [comment, setComment] = useState("")
     const scrollRef = useRef()
 
-    const [loaded, setLoaded] = useState(false);
-    const [interstitialShowed, setInterstitialShow] = useState(false)
+    const [retryAttempt, setRetryAttempt] = useState(0);
+    const [interstialShowed, setInterstialShowed] = useState(false)
 
-    useEffect(() => {
-        const unsubscribe = interstitial.addAdEventListener(AdEventType.LOADED, () => {
-            setLoaded(true);
+    const initializeInterstitialAds = () => {
+        AppLovinMAX.addInterstitialLoadedEventListener(() => {
+            // Interstitial ad is ready to show. AppLovinMAX.isInterstitialReady(INTERSTITIAL_AD_UNIT_ID) now returns 'true'
+
+            // Reset retry attempt
+            setRetryAttempt(0)
+        });
+        AppLovinMAX.addInterstitialLoadFailedEventListener(() => {
+            // Interstitial ad failed to load 
+            // AppLovin recommends that you retry with exponentially higher delays up to a maximum delay (in this case 64 seconds)
+
+            setRetryAttempt(retryAttempt + 1);
+            const retryDelay = Math.pow(2, Math.min(6, retryAttempt));
+
+            console.log('Interstitial ad failed to load - retrying in ' + retryDelay + 's');
+
+            setTimeout(function () {
+                loadInterstitial();
+            }, retryDelay * 1000);
+        });
+        AppLovinMAX.addInterstitialAdFailedToDisplayEventListener(() => {
+            // Interstitial ad failed to display. AppLovin recommends that you load the next ad
+            loadInterstitial();
+        });
+        AppLovinMAX.addInterstitialHiddenEventListener(() => {
+            loadInterstitial();
         });
 
-        // Start loading the interstitial straight away
-        interstitial.load();
+        // Load the first interstitial
+        loadInterstitial();
+    }
 
-        // Unsubscribe from events on unmount
-        return unsubscribe;
+    const loadInterstitial = () => {
+        AppLovinMAX.loadInterstitial(interstitialId);
+    }
+
+    useEffect(() => {
+        initializeInterstitialAds()
     }, []);
 
     useEffect(() => {
@@ -265,10 +291,12 @@ export default function Watch({ navigation, route }) {
         )
     }
 
-    if (loaded && !interstitialShowed) {
-        interstitial.show()
-        setInterstitialShow(true)
-    }
+    (async () => {
+        const isInterstitialReady = await AppLovinMAX.isInterstitialReady(interstitialId);
+        if (isInterstitialReady) {
+            AppLovinMAX.showInterstitial(interstitialId)
+        }
+    })()
 
     return (
         <ScrollView stickyHeaderIndices={[0]}>
@@ -301,7 +329,7 @@ export default function Watch({ navigation, route }) {
                         height: inFullscreen ? Dimensions.get('window').width : 230,
                         width: inFullscreen ? Dimensions.get('window').height : Dimensions.get('screen').width,
                     }}
-                    slider={{ style: {}, visible: true, maximumTrackTintColor: "#23243B", minimumTrackTintColor: "#ffffff", tapToSeek: true, thumbTintColor: "#ffffff" }}
+                    slider={{ style: {}, visible: true, maximumTrackTintColor: "#34343b", minimumTrackTintColor: "#ffffff", tapToSeek: true, thumbTintColor: "#ffffff" }}
                     header={
                         <View className="p-2">
                             <View className="flex flex-row justify-center items-center">
@@ -316,7 +344,7 @@ export default function Watch({ navigation, route }) {
             </SafeAreaView>
 
             <View className="mt-2">
-                <BannerAds adId="watch" />
+                <BannerAds />
             </View>
 
             <View className="px-6 pt-6 pb-20">
@@ -347,7 +375,7 @@ export default function Watch({ navigation, route }) {
                         scrollEnabled={false}
                         renderItem={graph => (
                             <TouchableOpacity style={{ marginLeft: graph.index === 0 ? 0 : 12 }} onPress={() => setVideoUri(graph.item)}>
-                                <View className={`${videoUri.quality === graph.item.quality ? "bg-[#484a7a]" : "bg-[#23243B]"} py-1 px-2 rounded-lg flex justify-center items-center`}>
+                                <View className={`${videoUri.quality === graph.item.quality ? "bg-[#6B53FE]" : "bg-[#34343b]"} py-1 px-2 rounded-lg flex justify-center items-center`}>
                                     <Text className="text-white text-base">{graph.item.quality}</Text>
                                 </View>
                             </TouchableOpacity>
@@ -358,7 +386,7 @@ export default function Watch({ navigation, route }) {
 
                 <View className="mt-6">
                     <Text className="text-white text-lg font-bold">Comments - {data.comments.length}</Text>
-                    <TouchableOpacity onPress={() => setShowComment(true)} className="bg-[#23243B] rounded-lg px-4 py-3 flex mt-2">
+                    <TouchableOpacity onPress={() => setShowComment(true)} className="bg-[#34343b] rounded-lg px-4 py-3 flex mt-2">
                         {
                             randomComment ?
                                 (
@@ -380,7 +408,7 @@ export default function Watch({ navigation, route }) {
                 </View>
 
                 <Modal style={{ margin: 0, justifyContent: "flex-end" }} propagateSwipe scrollOffsetMax={100} isVisible={showComment} hideModalContentWhileAnimating onBackdropPress={() => setShowComment(false)} swipeDirection={["down"]} onSwipeComplete={() => setShowComment(false)}>
-                    <View className="bg-[#191932] rounded-t-3xl h-3/4 px-6">
+                    <View className="bg-[#161617] rounded-t-3xl h-3/4 px-6">
                         <View className="justify-center items-center mt-4">
                             <View className="bg-white/70 w-1/4 h-2 rounded-3xl"></View>
                         </View>
@@ -395,7 +423,7 @@ export default function Watch({ navigation, route }) {
                                         data={data.comments}
                                         keyExtractor={comment => comment.id}
                                         renderItem={comment => (
-                                            <View className="bg-[#23243B] rounded-lg px-4 py-3 mt-2 flex">
+                                            <View className="bg-[#34343b] rounded-lg px-4 py-3 mt-2 flex">
                                                 <Text className="text-white font-bold text-base">{comment.item.user.name} <Text className="text-xs text-white/50">{getRelativeTime(comment.item.date)} {comment.item.edited ? "(Edited)" : null}</Text></Text>
                                                 <Text className="text-white mt-0.5 text-sm">{comment.item.content}</Text>
                                             </View>
@@ -405,7 +433,7 @@ export default function Watch({ navigation, route }) {
                             }
                         </ScrollView>
 
-                        <KeyboardAvoidingView className="bg-[#23243B] px-6 py-1 rounded-lg mb-4 flex flex-row items-center justify-between">
+                        <KeyboardAvoidingView className="bg-[#34343b] px-6 py-1 rounded-lg mb-4 flex flex-row items-center justify-between">
                             <TextInput value={comment} onChangeText={(text) => setComment(text)} placeholderTextColor="#ffffff59" placeholder="Add or edit comment" className="text-white text-base py-1 rounded-xl w-4/5 font-bold" />
                             <TouchableOpacity onPress={() => addComment()}>
                                 <MaterialCommunityIcons name="send" size={18} color="#ffffff59" />
@@ -422,7 +450,7 @@ export default function Watch({ navigation, route }) {
                         scrollEnabled={false}
                         renderItem={eps => (
                             <TouchableOpacity onPress={() => changeEpisode(eps.item.id)}>
-                                <View className={`${eps.item.id == currentId ? "bg-[#484a7a]" : "bg-[#23243B]"} px-6 py-4 mt-5 rounded-lg`}>
+                                <View className={`${eps.item.id == currentId ? "bg-[#6B53FE]" : "bg-[#34343b]"} px-6 py-4 mt-5 rounded-lg`}>
                                     <Text className="text-white text-base font-semibold text-center">Episode {eps.item.number}</Text>
                                 </View>
                             </TouchableOpacity>
@@ -430,7 +458,7 @@ export default function Watch({ navigation, route }) {
                     />
                 </View>
             </View>
-            <StatusBar backgroundColor="#191932" />
+            <StatusBar backgroundColor="#161617" />
         </ScrollView>
     );
 }

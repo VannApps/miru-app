@@ -1,52 +1,47 @@
 import axios from 'axios';
 import { getUserData } from './fetchUser';
+import * as auth from 'firebase/auth'
+import config from "../config.json"
 
-const baseUrl = "https://aniwatch.vannapps.com/api/"
-
-export async function addToLikedAnime(value) {
+export async function addToLikedAnime(value): Promise<void> {
     try {
-        const data = await getUserData()
-        const response = await axios.post(`${baseUrl}user/${data.id}/liked/${value}`, {}, {
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        await axios.post(`${config["API_BASE_URL"]}/user/liked/${value}`, {}, {
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
+                Authorization: "Bearer " + token
             }
         })
-
-        return ({ data: response.data })
     } catch (error) {
-        if (error.response) {
-            return ({ error: error.response.data })
-        }
+        console.log(error)
     }
 }
 
-export async function removeFromLikedAnime(value) {
+export async function removeFromLikedAnime(value): Promise<void> {
     try {
-        const data = await getUserData()
-        const response = await axios.delete(`${baseUrl}user/${data.id}/liked/${value}`, {
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        await axios.delete(`${config["API_BASE_URL"]}/user/liked/${value}`, {
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
+                Authorization: "Bearer " + token
             }
         })
-
-        return ({ data: response.data })
     } catch (error) {
-        if (error.response) {
-            return ({ error: error.response.data })
-        }
+        console.log(error)
     }
 }
 
 export async function getLikedAnime() {
-    const data = await getUserData()
-    const response = await axios.get(`${baseUrl}user/${data.id}/liked/`, {
+    const token = await auth.getIdToken(auth.getAuth().currentUser)
+    const response = await axios.get(`${config["API_BASE_URL"]}/user/liked/`, {
         headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
+            Authorization: "Bearer " + token
         }
     })
 
-    return (response.data)
+    return response.data
 }

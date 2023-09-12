@@ -64,7 +64,7 @@ export default function Saved({ navigation }) {
             </ScrollView>
 
             <View className="bottom-0 absolute">
-                <BannerAds adId="saved" />
+                <BannerAds />
             </View>
         </View>
     );

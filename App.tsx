@@ -30,7 +30,7 @@ import Edit from "./screens/Edit";
 const toastConfig: ToastConfig = {
   info: ({ text1 }) => (
     <View className="flex justify-center items-center w-full">
-      <Text className="text-white bg-[#23243B] px-6 py-2 rounded-md font-bold">{text1}</Text>
+      <Text className="text-white bg-[#34343b] px-6 py-2 rounded-md font-bold">{text1}</Text>
     </View>
   ),
   error: ({ text1 }) => (
@@ -101,13 +101,13 @@ const noUser = () => {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={{ colors: { text: "#fff", background: "#191932" } }}>
+      <NavigationContainer theme={{ colors: { text: "#fff", background: "#161617" } }}>
         <noUserStack.Navigator screenOptions={{ headerShown: false }}>
           <noUserStack.Screen name="Register" component={Register} />
           <noUserStack.Screen name="Login" component={Login} />
         </noUserStack.Navigator>
         <Toast config={toastConfig} />
-        <StatusBar backgroundColor="#191932" style="light" />
+        <StatusBar backgroundColor="#161617" style="light" />
       </NavigationContainer>
     </SafeAreaProvider>
   )
@@ -118,7 +118,7 @@ const allInitialized = () => {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={{ colors: { text: "#fff", background: "#191932" } }}>
+      <NavigationContainer theme={{ colors: { text: "#fff", background: "#161617" } }}>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Home" component={Home} />
           <Stack.Screen name="Search" component={Search} />
@@ -130,7 +130,7 @@ const allInitialized = () => {
           <Stack.Screen name="Edit" component={Edit} />
         </Stack.Navigator>
         <Toast config={toastConfig} />
-        <StatusBar backgroundColor="#191932" style="light" />
+        <StatusBar backgroundColor="#161617" style="light" />
       </NavigationContainer>
     </SafeAreaProvider>
   )

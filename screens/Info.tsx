@@ -94,7 +94,7 @@ export default function Info({ navigation, route }) {
         <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
             <ImageBackground className="px-6 pt-10 pb-10" source={{ uri: data.image }} style={{}} imageStyle={{ opacity: 0.3 }}>
                 <LinearGradient
-                    colors={['transparent', '#23243B']}
+                    colors={['transparent', '#1e1e21']}
                     style={{ position: 'absolute', top: 0, left: 0, bottom: 0, right: 0 }}
                 />
                 <View className="flex flex-row justify-between items-center">
@@ -117,7 +117,7 @@ export default function Info({ navigation, route }) {
                 <Text className="text-white text-xs mt-2">{data.description}</Text>
             </ImageBackground>
 
-            <BannerAds adId="info" />
+            <BannerAds />
 
             <View className="px-6 pb-12">
                 <Text className="text-white text-2xl font-bold mt-6">Episodes</Text>
@@ -127,7 +127,7 @@ export default function Info({ navigation, route }) {
                     keyExtractor={eps => eps.id}
                     renderItem={eps => (
                         <TouchableOpacity key={eps.item.id} onPress={() => navigation.navigate('Watch', { id: eps.item.id })}>
-                            <View className="bg-[#23243B] px-6 py-4 mt-5 rounded-lg">
+                            <View className="bg-[#34343b] px-6 py-4 mt-5 rounded-lg">
                                 <Text className="text-white text-base font-semibold text-center">Episode {eps.item.number}</Text>
                             </View>
                         </TouchableOpacity>

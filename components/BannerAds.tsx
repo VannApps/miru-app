@@ -1,25 +1,13 @@
 import React from 'react';
-import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import AppLovinMAX from 'react-native-applovin-max'
+import { View } from 'react-native';
 
-export const adId = {
-    home: 'ca-app-pub-9042235887207452/2803784080',
-    info: 'ca-app-pub-9042235887207452/8375728862',
-    watch: 'ca-app-pub-9042235887207452/9177620746',
-    search: 'ca-app-pub-9042235887207452/9177620746',
-    saved: 'ca-app-pub-9042235887207452/5861192266',
-    history: 'ca-app-pub-9042235887207452/3123402188'
-}
-
-type AdIdKeys = keyof typeof adId;
-
-export default function BannerAds({ adId }: { adId: AdIdKeys }) {
+export default function BannerAds() {
     return (
-        <BannerAd
-            unitId={__DEV__ ? TestIds.BANNER : "ca-app-pub-9042235887207452/3290272770"}
-            size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-            requestOptions={{
-                requestNonPersonalizedAdsOnly: true,
-            }}
-        />
+        <View className='w-full flex items-center justify-center'>
+            <AppLovinMAX.AdView adUnitId={"4da650aad95d4bf2"}
+                adFormat={AppLovinMAX.AdFormat.BANNER}
+            />
+        </View>
     )
 }

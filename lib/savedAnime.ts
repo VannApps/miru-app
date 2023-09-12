@@ -1,12 +1,12 @@
 import axios from 'axios';
 import { getUserData } from './fetchUser';
-
-const baseUrl = "https://aniwatch.vannapps.com/api/"
+import * as auth from 'firebase/auth'
+import config from "../config.json"
 
 export async function addToSavedAnime(value) {
     try {
-        const data = await getUserData()
-        const response = await axios.post(`${baseUrl}user/${data.id}/saved/add`, {
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.post(`${config["API_BASE_URL"]}/user/saved`, {
             title: value.title,
             animeId: value.id,
             image: value.image,
@@ -14,6 +14,7 @@ export async function addToSavedAnime(value) {
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
+                Authorization: "Bearer " + token
             }
         })
 
@@ -27,13 +28,10 @@ export async function addToSavedAnime(value) {
 
 export async function removeFromSavedAnime(value) {
     try {
-        const data = await getUserData()
-        const response = await axios.post(`${baseUrl}user/${data.id}/saved/remove`, {
-            animeId: value.id,
-        }, {
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.delete(`${config["API_BASE_URL"]}/user/saved/${value.id}`, {
             headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
+                Authorization: "Bearer " + token
             }
         })
 
@@ -46,13 +44,14 @@ export async function removeFromSavedAnime(value) {
 }
 
 export async function getSavedAnime() {
-    const data = await getUserData()
-    const response = await axios.get(`${baseUrl}user/${data.id}/saved/`, {
+    const token = await auth.getIdToken(auth.getAuth().currentUser)
+    const response = await axios.get(`${config["API_BASE_URL"]}/user/saved/`, {
         headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
+            Authorization: "Bearer " + token
         }
     })
 
-    return (response.data)
+    return response.data.saved
 }

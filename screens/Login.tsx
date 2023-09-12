@@ -100,14 +100,14 @@ export default function Login({ navigation }) {
                 <View className="mt-10 flex-row justify-center items-center">
                     <Text className="text-white text-center">Don't have an account?</Text>
                     <Pressable onPress={() => navigation.navigate("Register")}>
-                        <Text className="text-violet-500 text-center ml-2 font-bold">Sign Up</Text>
+                        <Text className="text-[#6B53FE] text-center ml-2 font-bold">Sign Up</Text>
                     </Pressable>
                 </View>
 
             </ScrollView>
 
             <View className="px-6 mb-10">
-                <TouchableOpacity onPress={() => login()} className="bg-violet-500 rounded-full w-full mt-4">
+                <TouchableOpacity onPress={() => login()} className="bg-[#6B53FE] rounded-full w-full mt-4">
                     <Text className="text-center font-bold text-white text-base py-4">Sign In</Text>
                 </TouchableOpacity>
             </View>

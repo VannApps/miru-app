@@ -8,6 +8,7 @@ import { getUserData, logoutUser } from "../lib/fetchUser";
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Avatar } from 'react-native-elements';
 import { StackActions } from '@react-navigation/native';
+import * as auth from 'firebase/auth'
 
 interface account {
     created: string;
@@ -26,13 +27,11 @@ export default function Account({ navigation }) {
 
     async function getAccount() {
         const accountData = await getUserData()
-        await setAccount(accountData)
+        setAccount(accountData)
     }
 
     async function logout() {
-        await logoutUser()
-
-        navigation.dispatch(StackActions.replace('Login'));
+        auth.signOut(auth.getAuth())
     }
 
     if (!account) {
@@ -43,25 +42,9 @@ export default function Account({ navigation }) {
 
     return (
         <ScrollView className="px-6 pt-10 pb-10">
-            <View className="flex flex-row items-center">
+            <View className="flex flex-row items-center mb-10">
                 <BackHome navigation={navigation} />
-                <Text className="text-white font-bold text-2xl ml-4">Account</Text>
-            </View>
-
-            <View className="justify-center items-center flex mt-12 mb-12">
-                <Avatar
-                    size="xlarge"
-                    rounded
-                    source={{
-                        uri: 'https://aniwatch.vannapps.com/icon.png',
-                    }}
-                    containerStyle={{
-                        borderWidth: 3,
-                        borderColor: 'white',
-                    }}
-                />
-                <Text className="text-white font-bold text-3xl text-center mt-5">{account.name}</Text>
-                <Text className="text-white/40 font-light text-sm mt-2 text-center">{account.email}</Text>
+                <Text className="text-white font-bold text-2xl ml-4">{account.name}</Text>
             </View>
 
             <TouchableOpacity onPress={() => navigation.navigate("Saved")} className="flex flex-row gap-x-3">

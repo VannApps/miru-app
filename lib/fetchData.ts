@@ -1,12 +1,17 @@
 import axios from 'axios';
-const baseUrl = "https://aniwatch.vannapps.com/api/"
+import config from "../config.json"
+import * as auth from 'firebase/auth'
 
 export async function fetchWatch(id) {
     try {
-        const response = await fetch(`${baseUrl}anime/watch/${id}`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/watch/${id}`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData
+        return response.data
     } catch (error) {
         console.error(error);
     }
@@ -14,10 +19,14 @@ export async function fetchWatch(id) {
 
 export async function fetchTopAiring() {
     try {
-        const response = await fetch(`${baseUrl}anime/top-airing`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/top-airing`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData.results
+        return response.data.results
     } catch (error) {
         console.error(error);
     }
@@ -25,10 +34,14 @@ export async function fetchTopAiring() {
 
 export async function fetchRecentEpisodes() {
     try {
-        const response = await fetch(`${baseUrl}anime/recent-episodes`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/recent-episodes`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData.results
+        return response.data.results
     } catch (error) {
         console.error(error);
     }
@@ -36,10 +49,14 @@ export async function fetchRecentEpisodes() {
 
 export async function fetchTopEpisodes() {
     try {
-        const response = await fetch(`${baseUrl}anime/top-episodes`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/top-episodes`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData
+        return response.data
     } catch (error) {
         console.error(error);
     }
@@ -47,10 +64,14 @@ export async function fetchTopEpisodes() {
 
 export async function fetchInfo(id) {
     try {
-        const response = await fetch(`${baseUrl}anime/info/${id}`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/info/${id}`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData
+        return response.data
     } catch (error) {
         console.error(error);
     }
@@ -58,10 +79,14 @@ export async function fetchInfo(id) {
 
 export async function fetchSearch(id) {
     try {
-        const response = await fetch(`${baseUrl}anime/search/${encodeURIComponent(id)}`);
-        const jsonData = await response.json();
+        const token = await auth.getIdToken(auth.getAuth().currentUser)
+        const response = await axios.get(`${config["API_BASE_URL"]}/anime/search/${encodeURIComponent(id)}`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-        return jsonData.results
+        return response.data.results
     } catch (error) {
         console.error(error);
     }

@@ -86,7 +86,7 @@ export default function Search({ navigation }) {
             <View className="flex flex-row justify-between items-center">
                 <BackHome navigation={navigation} />
                 <TextInput
-                    className="text-white text-base bg-[#3b3c63] px-6 py-1 rounded-xl w-4/5 font-bold"
+                    className="text-white text-base bg-[#34343b] px-6 py-1 rounded-xl w-4/5 font-bold"
                     placeholder="Search"
                     placeholderTextColor="#ffffff59"
                     value={text}
@@ -159,7 +159,7 @@ export default function Search({ navigation }) {
             </ScrollView>
 
             <View className="absolute bottom-0">
-                <BannerAds adId="search" />
+                <BannerAds />
             </View>
         </View>
     );

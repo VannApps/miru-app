@@ -97,7 +97,7 @@ export default function History({ navigation }) {
             </ScrollView>
 
             <View className="absolute bottom-0">
-                <BannerAds adId="history" />
+                <BannerAds />
             </View>
         </View>
     );

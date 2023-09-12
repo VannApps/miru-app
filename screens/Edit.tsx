@@ -7,7 +7,6 @@ import BackHome from "../components/BackHome";
 import { getUserData, patchUserData } from "../lib/fetchUser";
 import { StackActions } from '@react-navigation/native';
 import Toast from "react-native-toast-message";
-
 interface account {
     created: string;
     email: string;

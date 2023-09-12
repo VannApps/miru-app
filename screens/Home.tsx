@@ -83,7 +83,7 @@ export default function Home({ navigation }) {
     }, []);
 
 
-    if (!newEpisodes || !topAiring || !topEpisodes) {
+    if (!newEpisodes || !topAiring || !topEpisodes || !userData) {
         return (
             <Loading />
         )
@@ -91,33 +91,10 @@ export default function Home({ navigation }) {
 
     return (
         <>
-            <Modal style={{ justifyContent: "center", alignItems: "center" }} propagateSwipe isVisible={showNews} hideModalContentWhileAnimating onBackdropPress={() => setShowNews(false)} swipeDirection={["down"]} onSwipeComplete={() => setShowNews(false)}>
-                <View className="bg-[#3d289a] rounded-3xl h-auto p-6 w-full">
-                    <View className="flex-row items-center justify-between">
-                        <Text className="text-white font-bold text-2xl">Announcement</Text>
-                        <Pressable onPress={() => setShowNews(false)}>
-                            <MaterialCommunityIcons name="close" size={24} color="white" />
-                        </Pressable>
-                    </View>
-                    <Text className="text-white text-base mt-2">We are currently rebranding from <Text className="font-bold text-[#ffa1a1]">AniWatch</Text> to <Text className="font-bold text-[#ffa1a1]">Miru</Text></Text>
-
-                    <Text className="text-white text-xl font-bold mt-10">Why we are rebranding?</Text>
-                    <Text className="text-white text-base mt-2">Google suspect us for using another Brand or Image for our app logo or name, so we rebranding to new app name and logo</Text>
-
-                    <Text className="text-white text-xl font-bold mt-10">Do we need uninstall current app?</Text>
-                    <Text className="text-white text-base mt-2">No, you can use current app, we can update the app from playstore and add new feature or more, while you use this app it will automatically update, stay tune until we announce more information</Text>
-
-                    <Text className="text-white text-base mt-2">Having more question?, you can email us to <Text className="font-bold">me@vannapps.com</Text></Text>
-
-                    <Text className="text-white font-bold mt-10">- VannApps</Text>
-                    <Text className="text-white/50 font-bold mt-10 text-center">Click outer box or swipe down to close this menu</Text>
-                </View>
-            </Modal>
-
             <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
                 <ImageBackground source={{ uri: topEpisodes[0].image }} className="h-[430] pt-10 px-6" imageStyle={{ opacity: 0.8 }}>
                     <LinearGradient
-                        colors={['transparent', '#23243B']}
+                        colors={['transparent', '#1e1e21']}
                         style={{ position: 'absolute', top: 0, left: 0, bottom: 0, right: 0 }}
                     />
                     <View className="flex flex-row items-center justify-between">
@@ -127,7 +104,7 @@ export default function Home({ navigation }) {
                     <View className="absolute bottom-0 px-6 pb-10">
                         <Text className="text-white text-xl font-bold">{truncateText(topEpisodes[0].title)}</Text>
                         <Text className="text-white text-xs mt-2">{truncateText(topEpisodes[0].genres.join(", "))}</Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: topEpisodes[0].id })} className="mt-6 bg-[#8184da] w-36 rounded-full px-4 py-3 flex flex-row items-center justify-center">
+                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: topEpisodes[0].id })} className="mt-6 bg-[#6B53FE] w-36 rounded-full px-4 py-3 flex flex-row items-center justify-center">
                             <MaterialCommunityIcons name="play-circle" size={23} color={"#ffffff"} />
                             <Text className="text-center ml-2 text-white font-bold text-lg">Watch</Text>
                         </TouchableOpacity>
@@ -154,6 +131,10 @@ export default function Home({ navigation }) {
                                 )}
                             />
                         </ScrollView>
+                    </View>
+
+                    <View className="mt-10">
+                        <BannerAds />
                     </View>
 
                     {/* New episode releases */}
@@ -212,9 +193,6 @@ export default function Home({ navigation }) {
                                 )}
                             />
                         </ScrollView>
-                    </View>
-                    <View className="mt-10">
-                        <BannerAds adId={"home"} />
                     </View>
                 </View>
             </ScrollView>
