@@ -63,7 +63,7 @@ export default function Saved({ navigation }) {
                 </View>
             </ScrollView>
 
-            <View className="bottom-0 absolute">
+            <View className="bottom-0 absolute flex items-center justify-center w-screen">
                 <BannerAds />
             </View>
         </View>

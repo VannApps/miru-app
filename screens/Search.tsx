@@ -158,7 +158,7 @@ export default function Search({ navigation }) {
                 }
             </ScrollView>
 
-            <View className="absolute bottom-0">
+            <View className="absolute bottom-0 flex items-center justify-center w-screen">
                 <BannerAds />
             </View>
         </View>
