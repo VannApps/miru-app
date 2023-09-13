@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { loginUser } from "../lib/fetchUser";
 import Toast from "react-native-toast-message";
 import { StackActions } from '@react-navigation/native';
 import * as auth from 'firebase/auth'

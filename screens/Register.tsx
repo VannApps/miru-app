@@ -13,18 +13,21 @@ export default function Register({ navigation }) {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
 
-    async function register() {
+    function register() {
         if (!email || !password || !username) return;
 
         auth.createUserWithEmailAndPassword(auth.getAuth(), email, password).then(
             async ({ user }) => {
                 user.getIdToken().then(token => {
-                    axios.post(`${config['base-api-url']}/user`, {
+                    axios.post(`${config['API_BASE_URL']}/user`, {
                         username: username,
+                        password: password
                     }, {
                         headers: {
                             Authorization: `Bearer ${token}`
                         }
+                    }).then(() => {
+                        auth.signInWithEmailAndPassword(auth.getAuth(), email, password)
                     })
                 })
             }

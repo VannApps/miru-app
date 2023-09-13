@@ -34,7 +34,6 @@ export default function Home({ navigation }) {
     const [userData, setUserData] = useState<user>()
     const [greeting, setGreeting] = useState("")
     const [refreshing, setRefreshing] = useState(false);
-    const [showNews, setShowNews] = useState(true)
 
     useEffect(() => {
         fetchData()
