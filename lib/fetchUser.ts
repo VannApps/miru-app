@@ -23,14 +23,19 @@ export async function postComment(animeId: string, comment: string): Promise<voi
 }
 
 export async function getUserData() {
-    const token = await auth.getIdToken(auth.getAuth().currentUser)
-    const response = await axios.get(`${config["API_BASE_URL"]}/user`, {
-        headers: {
-            Authorization: "Bearer " + token
-        }
-    })
+    const token = await auth.getIdToken(auth.getAuth().currentUser);
 
-    return response.data
+    try {
+        const response = await axios.get(`${config["API_BASE_URL"]}/user`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
+        return response.data;
+    } catch (error) {
+        await new Promise((resolve) => setTimeout(resolve, 10000)); // Wait for 10 seconds
+        return getUserData(); // Retry the request
+    }
 }
 
 export async function logoutUser() {
