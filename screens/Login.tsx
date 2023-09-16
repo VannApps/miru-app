@@ -96,6 +96,12 @@ export default function Login({ navigation }) {
                     icon="lock"
                 />
 
+                <View className="mt-5 flex-row">
+                    <Pressable onPress={() => navigation.navigate("ForgotPassword")}>
+                        <Text className="text-[#6B53FE] text-center font-bold">I Forgot My Password</Text>
+                    </Pressable>
+                </View>
+
                 <View className="mt-10 flex-row justify-center items-center">
                     <Text className="text-white text-center">Don't have an account?</Text>
                     <Pressable onPress={() => navigation.navigate("Register")}>

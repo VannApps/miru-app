@@ -26,11 +26,12 @@ import Account from "./screens/Account";
 import Register from "./screens/Register";
 import Login from "./screens/Login";
 import Edit from "./screens/Edit";
+import ForgotPassword from './screens/ForgotPassword';
 
 const toastConfig: ToastConfig = {
   info: ({ text1 }) => (
     <View className="flex justify-center items-center w-full">
-      <Text className="text-white bg-[#34343b] px-6 py-2 rounded-md font-bold">{text1}</Text>
+      <Text className="text-white bg-[#6B53FE] px-6 py-2 rounded-md font-bold">{text1}</Text>
     </View>
   ),
   error: ({ text1 }) => (
@@ -104,6 +105,7 @@ const noUser = () => {
       <NavigationContainer theme={{ colors: { text: "#fff", background: "#161617" } }}>
         <noUserStack.Navigator screenOptions={{ headerShown: false }}>
           <noUserStack.Screen name="Register" component={Register} />
+          <noUserStack.Screen name="ForgotPassword" component={ForgotPassword} />
           <noUserStack.Screen name="Login" component={Login} />
         </noUserStack.Navigator>
         <Toast config={toastConfig} />
