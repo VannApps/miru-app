@@ -14,7 +14,7 @@ const Navigator = ({ children, navigation }) => {
     const [isFocused, setFocus] = useState("Home")
 
     return (
-        <View className="w-screen absolute h-24 bottom-0 items-center justify-between flex-row px-6 py-1 bg-[#161617] rounded-t-lg">
+        <View className="w-screen absolute bottom-0 items-center justify-between flex-row px-6 py-3 bg-[#161617] rounded-t-lg">
             {childArray.map((child: any, index) => {
                 const onPress = () => {
                     navigation.navigate(child.props.id)
