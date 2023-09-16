@@ -122,7 +122,7 @@ export default function Home({ navigation }) {
                                 renderItem={val => (
                                     <View style={{ width: 150, marginLeft: val.item.id === topAiring[0].id ? 24 : 0, marginRight: 24 }}>
                                         <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
-                                            <Image className="rounded-xl mr-3" source={{ uri: val.item.image }} style={{ width: 150, height: 230 }} />
+                                            <Image className="rounded-xl mr-3 aspect-[2/3]" source={{ uri: val.item.image }} style={{ width: undefined, height: 230 }} />
                                             <Text className="text-white text-sm mt-2 font-bold">{truncateText(val.item.title)}</Text>
                                             <Text className="text-white/80 text-xs mt-1 font-light">{val.item.genres.join(", ")}</Text>
                                         </TouchableOpacity>
@@ -147,7 +147,7 @@ export default function Home({ navigation }) {
                                 renderItem={val => (
                                     <View style={{ width: 150, marginLeft: val.index === 0 ? 24 : 0, marginRight: 24 }}>
                                         <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
-                                            <ImageBackground className="rounded-xl mr-3" imageStyle={{ borderRadius: 12 }} source={{ uri: val.item.image }} style={{ width: 150, height: 230 }}>
+                                            <ImageBackground className="rounded-xl mr-3 aspect-[2/3]" imageStyle={{ borderRadius: 12 }} source={{ uri: val.item.image }} style={{ width: undefined, height: 230 }}>
                                                 <LinearGradient
                                                     colors={['transparent', 'rgba(0,0,0,0.7)']}
                                                     style={{ position: 'absolute', top: 0, left: 0, bottom: 0, right: 0, borderRadius: 12 }}
@@ -173,7 +173,7 @@ export default function Home({ navigation }) {
                                 renderItem={val => (
                                     <View key={Math.floor(Math.random() * 9999999)} style={{ width: 150, marginLeft: val.index === 0 ? 24 : 0, marginRight: 24 }}>
                                         <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
-                                            <ImageBackground className="rounded-xl mr-3" source={{ uri: val.item.image }} imageStyle={{ borderRadius: 12 }} style={{ width: 150, height: 230 }}>
+                                            <ImageBackground className="rounded-xl mr-3 aspect-[2/3]" source={{ uri: val.item.image }} imageStyle={{ borderRadius: 12 }} style={{ width: undefined, height: 230 }}>
                                                 <LinearGradient
                                                     colors={['transparent', 'rgba(0,0,0,0.7)']}
                                                     style={{ position: 'absolute', top: 0, left: 0, bottom: 0, right: 0, borderRadius: 12 }}

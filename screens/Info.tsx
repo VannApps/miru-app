@@ -105,7 +105,7 @@ export default function Info({ navigation, route }) {
                 </View>
 
                 <View className="flex flex-row gap-4 mt-3" style={{ maxWidth: "70%" }}>
-                    <Image className="rounded-xl" source={{ uri: data.image }} style={{ width: 100, height: 180 }} />
+                    <Image className="rounded-xl aspect-[2/3]" source={{ uri: data.image }} style={{ width: undefined, height: 180 }} />
                     <View className="pt-3">
                         <Text className="text-white text-lg font-semibold">{data.title}</Text>
                         <Text className="text-white font-light pt-1">{data.status} - {data.type}</Text>
