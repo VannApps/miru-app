@@ -117,6 +117,7 @@ export default function Watch({ navigation, route }) {
         loadInterstitial();
     }
 
+
     const loadInterstitial = () => {
         AppLovinMAX.loadInterstitial(interstitialId);
     }
@@ -128,6 +129,7 @@ export default function Watch({ navigation, route }) {
     useEffect(() => {
         setCurrentId(id)
         fetchData();
+        setInterstialShowed(false)
     }, [id]);
 
     useEffect(() => {
@@ -210,6 +212,7 @@ export default function Watch({ navigation, route }) {
 
         setCurrentId(id)
 
+        setInterstialShowed(false)
         setLoading(false)
     }
 
@@ -291,12 +294,15 @@ export default function Watch({ navigation, route }) {
         )
     }
 
-    (async () => {
-        const isInterstitialReady = await AppLovinMAX.isInterstitialReady(interstitialId);
-        if (isInterstitialReady) {
-            AppLovinMAX.showInterstitial(interstitialId)
-        }
-    })()
+    if (!interstialShowed) {
+        (async () => {
+            const isInterstitialReady = await AppLovinMAX.isInterstitialReady(interstitialId);
+            if (isInterstitialReady) {
+                AppLovinMAX.showInterstitial(interstitialId)
+                setInterstialShowed(true)
+            }
+        })()
+    }
 
     return (
         <ScrollView stickyHeaderIndices={[0]}>

@@ -36,8 +36,7 @@ export default function Register({ navigation }) {
                 Toast.show({
                     type: 'error',
                     text1: "Invalid Email",
-                    position: 'top',
-                    visibilityTime: 5000,
+                    position: 'top', visibilityTime: 5000,
                     autoHide: true,
                     onPress() {
                         Toast.hide()
@@ -87,8 +86,7 @@ export default function Register({ navigation }) {
             if (err.code === AuthErrorCodes.INTERNAL_ERROR) {
                 Toast.show({
                     type: 'error',
-                    text1: "Internal Error",
-                    position: 'top',
+                    text1: "Internal Error", position: 'top',
                     visibilityTime: 5000,
                     autoHide: true,
                     onPress() {

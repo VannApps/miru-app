@@ -4,7 +4,6 @@ import "../styles";
 
 
 export default function Icon({ name, focused }) {
-
     if (name.toLowerCase() === "search") {
         return (
             <MaterialCommunityIcons name={"magnify"} color={focused ? "#6B53FE" : "#ffffff"} size={26} />
