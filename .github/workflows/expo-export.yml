@@ -1,0 +1,30 @@
+name: Expo Export
+
+on:
+  push:
+    branches:
+      - main # Adjust the branch name as needed
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18.x
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Expo Export
+        run: npx expo export
+
+      - name: Copy dist folder to artifacts
+        run: cp -r dist $GITHUB_WORKSPACE
+        if: success() # Only run if the previous steps were successful
+
