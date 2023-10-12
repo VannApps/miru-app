@@ -87,15 +87,9 @@ export default function Watch({ navigation, route }) {
 
     const initializeInterstitialAds = () => {
         AppLovinMAX.addInterstitialLoadedEventListener(() => {
-            // Interstitial ad is ready to show. AppLovinMAX.isInterstitialReady(INTERSTITIAL_AD_UNIT_ID) now returns 'true'
-
-            // Reset retry attempt
             setRetryAttempt(0)
         });
         AppLovinMAX.addInterstitialLoadFailedEventListener(() => {
-            // Interstitial ad failed to load 
-            // AppLovin recommends that you retry with exponentially higher delays up to a maximum delay (in this case 64 seconds)
-
             setRetryAttempt(retryAttempt + 1);
             const retryDelay = Math.pow(2, Math.min(6, retryAttempt));
 
@@ -106,14 +100,12 @@ export default function Watch({ navigation, route }) {
             }, retryDelay * 1000);
         });
         AppLovinMAX.addInterstitialAdFailedToDisplayEventListener(() => {
-            // Interstitial ad failed to display. AppLovin recommends that you load the next ad
             loadInterstitial();
         });
         AppLovinMAX.addInterstitialHiddenEventListener(() => {
             loadInterstitial();
         });
 
-        // Load the first interstitial
         loadInterstitial();
     }
 
