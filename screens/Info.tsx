@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Image, ImageBackground, Text, View, ToastAndroid, RefreshControl, FlatList } from "react-native";
 import "../styles";
 import Loading from "../components/Loading";
-import { ScrollView, TouchableOpacity } from "react-native-gesture-handler";
+import { ScrollView, TextInput, TouchableOpacity } from "react-native-gesture-handler";
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { addToSavedAnime, getSavedAnime, removeFromSavedAnime } from "../lib/savedAnime";
 import Toast from 'react-native-toast-message';
@@ -10,6 +10,7 @@ import BackHome from "../components/BackHome";
 import { fetchInfo } from "../lib/fetchData";
 import BannerAds from "../components/BannerAds";
 import { LinearGradient } from "expo-linear-gradient";
+import InputField from "../components/InputField";
 
 interface animeData {
     title: string;
@@ -18,6 +19,7 @@ interface animeData {
     status: string;
     type: string;
     description: string;
+    episodes: episodes[];
 }
 
 interface episodes {
@@ -84,6 +86,12 @@ export default function Info({ navigation, route }) {
         setSaved(check)
     }
 
+    function filterEpisodes(episode) {
+        if (!episode) return setEpisodes(data.episodes)
+
+        setEpisodes(data.episodes.filter(eps => eps.number == episode))
+    }
+
     if (!data || !episodes) {
         return (
             <Loading />
@@ -120,7 +128,17 @@ export default function Info({ navigation, route }) {
             <BannerAds />
 
             <View className="px-6 pb-12">
-                <Text className="text-white text-2xl font-bold mt-6">Episodes</Text>
+                <View className="mt-6 flex-row justify-between">
+                    <Text className="text-white text-2xl font-bold">Episodes</Text>
+                    <TextInput
+                        className="text-white text-base rounded-xl font-bold text-right"
+                        placeholder="Filter Episodes"
+                        placeholderTextColor="#ffffff59"
+                        onChangeText={(input) => filterEpisodes(input)}
+                        numberOfLines={1}
+                        inputMode="numeric"
+                    />
+                </View>
                 <FlatList
                     data={episodes}
                     scrollEnabled={false}
