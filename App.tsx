@@ -14,7 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppLovinMAX from "react-native-applovin-max";
 import * as auth from 'firebase/auth';
 
-// SCreen
+// Screen
 import Home from "./screens/Home";
 import Search from "./screens/Search";
 import History from "./screens/History";
