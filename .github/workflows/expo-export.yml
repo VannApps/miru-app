@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 18.x
+            node-version: 18.x
 
       - name: Install dependencies
         run: npm install
@@ -24,7 +24,8 @@ jobs:
       - name: Expo Export
         run: npx expo export
 
-      - name: Copy dist folder to artifacts
-        run: cp -r dist $GITHUB_WORKSPACE
-        if: success() # Only run if the previous steps were successful
+      - uses: actions/upload-artifact@v3
+        with:
+            name: miru-app-dist
+            path: dist/
 
