@@ -53,7 +53,7 @@
     "nativewind": "latest",
     "react": "18.2.0",
     "react-dom": "18.2.0",
-    "react-native": "0.71.8",
+    "react-native": "0.71.13",
     "react-native-applovin-max": "^5.7.1",
     "react-native-elements": "^3.4.3",
     "react-native-fast-image": "^8.6.3",
