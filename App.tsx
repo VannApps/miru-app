@@ -13,6 +13,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppLovinMAX from "react-native-applovin-max";
 import * as auth from 'firebase/auth';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
 
 // Screen
 import Home from "./screens/Home";
@@ -56,6 +58,27 @@ function App() {
   useEffect(() => {
     const subscriber = auth.getAuth().onAuthStateChanged(onAuthStateChanged)
     return subscriber;
+  }, [])
+
+  useEffect(() => {
+    const requestNotificationPermisions = async () => {
+      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+
+      if (existingStatus !== 'granted') {
+        await Notifications.requestPermissionsAsync();
+      }
+
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync('default', {
+          name: 'default',
+          importance: Notifications.AndroidImportance.MAX,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: '#FF231F7C',
+        });
+      }
+    }
+
+    requestNotificationPermisions()
   }, [])
 
   useEffect(() => {

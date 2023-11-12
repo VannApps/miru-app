@@ -68,7 +68,10 @@
     "react-native-vector-icons": "^9.2.0",
     "react-native-video": "^5.2.1",
     "react-native-web": "~0.18.10",
-    "react-native-webview": "11.26.0"
+    "react-native-webview": "11.26.0",
+    "expo-file-system": "~15.2.2",
+    "expo-device": "~5.2.1",
+    "expo-constants": "~14.2.1"
   },
   "devDependencies": {
     "@babel/core": "7.22.5",

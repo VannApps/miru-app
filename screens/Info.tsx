@@ -7,7 +7,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { addToSavedAnime, getSavedAnime, removeFromSavedAnime } from "../lib/savedAnime";
 import Toast from 'react-native-toast-message';
 import BackHome from "../components/BackHome";
-import { fetchInfo } from "../lib/fetchData";
+import { fetchInfo, fetchSearch } from "../lib/fetchData";
 import BannerAds from "../components/BannerAds";
 import { LinearGradient } from "expo-linear-gradient";
 import InputField from "../components/InputField";
@@ -20,6 +20,7 @@ interface animeData {
     type: string;
     description: string;
     episodes: episodes[];
+    id: string;
 }
 
 interface episodes {
@@ -32,18 +33,26 @@ export default function Info({ navigation, route }) {
     const [episodes, setEpisodes] = useState<episodes[]>()
     const [saved, setSaved] = useState(false)
     const [refreshing, setRefreshing] = useState(false);
-    const { id } = route.params;
+    const { id, title } = route.params;
 
     useEffect(() => {
         fetchData();
     }, []);
 
     async function fetchData() {
-        const response = await fetchInfo(id)
-
-        setData(response)
-        setEpisodes(response.episodes.reverse())
-        checkSaved(response.title)
+        fetchInfo(id).then(data => {
+            setData(data)
+            setEpisodes(data.episodes.reverse())
+            checkSaved(data.title)
+        }).catch(() => {
+            fetchSearch(title).then(res => {
+                fetchInfo(res[0].id).then(data => {
+                    setData(data)
+                    setEpisodes(data.episodes.reverse())
+                    checkSaved(data.title)
+                })
+            })
+        })
     }
 
     const onRefresh = React.useCallback(() => {
@@ -144,7 +153,7 @@ export default function Info({ navigation, route }) {
                     scrollEnabled={false}
                     keyExtractor={eps => eps.id}
                     renderItem={eps => (
-                        <TouchableOpacity key={eps.item.id} onPress={() => navigation.navigate('Watch', { id: eps.item.id })}>
+                        <TouchableOpacity key={eps.item.id} onPress={() => navigation.navigate('Watch', { id: `${data.id}-episode-${eps.item.number}` })}>
                             <View className="bg-[#34343b] px-6 py-4 mt-5 rounded-lg">
                                 <Text className="text-white text-base font-semibold text-center">Episode {eps.item.number}</Text>
                             </View>

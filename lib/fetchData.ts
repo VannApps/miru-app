@@ -63,18 +63,15 @@ export async function fetchTopEpisodes() {
 }
 
 export async function fetchInfo(id) {
-    try {
-        const token = await auth.getIdToken(auth.getAuth().currentUser)
-        const response = await axios.get(`${config["API_BASE_URL"]}/anime/info/${id}`, {
-            headers: {
-                Authorization: "Bearer " + token
-            }
-        });
+    const token = await auth.getIdToken(auth.getAuth().currentUser)
 
+    return axios.get(`${config["API_BASE_URL"]}/anime/info/${id}`, {
+        headers: {
+            Authorization: "Bearer " + token
+        }
+    }).then(response => {
         return response.data
-    } catch (error) {
-        console.error(error);
-    }
+    }).catch(err => console.log(err))
 }
 
 export async function fetchSearch(id) {

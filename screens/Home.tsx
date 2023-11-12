@@ -103,7 +103,7 @@ export default function Home({ navigation }) {
                     <View className="absolute bottom-0 px-6 pb-10">
                         <Text className="text-white text-xl font-bold">{truncateText(topEpisodes[0].title)}</Text>
                         <Text className="text-white text-xs mt-2">{truncateText(topEpisodes[0].genres.join(", "))}</Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: topEpisodes[0].id })} className="mt-6 bg-[#6B53FE] w-36 rounded-full px-4 py-3 flex flex-row items-center justify-center">
+                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: topEpisodes[0].id, title: topEpisodes[0].title })} className="mt-6 bg-[#6B53FE] w-36 rounded-full px-4 py-3 flex flex-row items-center justify-center">
                             <MaterialCommunityIcons name="play-circle" size={23} color={"#ffffff"} />
                             <Text className="text-center ml-2 text-white font-bold text-lg">Watch</Text>
                         </TouchableOpacity>
@@ -121,7 +121,7 @@ export default function Home({ navigation }) {
                                 keyExtractor={val => val.id}
                                 renderItem={val => (
                                     <View style={{ width: 150, marginLeft: val.item.id === topAiring[0].id ? 24 : 0, marginRight: 24 }}>
-                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
+                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id, title: val.item.title })}>
                                             <Image className="rounded-xl mr-3 aspect-[2/3]" source={{ uri: val.item.image }} style={{ width: undefined, height: 230 }} />
                                             <Text className="text-white text-sm mt-2 font-bold">{truncateText(val.item.title)}</Text>
                                             <Text className="text-white/80 text-xs mt-1 font-light">{val.item.genres.join(", ")}</Text>
@@ -146,7 +146,7 @@ export default function Home({ navigation }) {
                                 keyExtractor={val => val.id}
                                 renderItem={val => (
                                     <View style={{ width: 150, marginLeft: val.index === 0 ? 24 : 0, marginRight: 24 }}>
-                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
+                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id, title: val.item.title })}>
                                             <ImageBackground className="rounded-xl mr-3 aspect-[2/3]" imageStyle={{ borderRadius: 12 }} source={{ uri: val.item.image }} style={{ width: undefined, height: 230 }}>
                                                 <LinearGradient
                                                     colors={['transparent', 'rgba(0,0,0,0.7)']}
@@ -172,7 +172,7 @@ export default function Home({ navigation }) {
                                 keyExtractor={val => `${val.id}-${val.episodeNumber}`}
                                 renderItem={val => (
                                     <View key={Math.floor(Math.random() * 9999999)} style={{ width: 150, marginLeft: val.index === 0 ? 24 : 0, marginRight: 24 }}>
-                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id })}>
+                                        <TouchableOpacity onPress={() => navigation.navigate('Info', { id: val.item.id, title: val.item.title })}>
                                             <ImageBackground className="rounded-xl mr-3 aspect-[2/3]" source={{ uri: val.item.image }} imageStyle={{ borderRadius: 12 }} style={{ width: undefined, height: 230 }}>
                                                 <LinearGradient
                                                     colors={['transparent', 'rgba(0,0,0,0.7)']}

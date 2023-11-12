@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Dimensions, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View, BackHandler } from "react-native";
+import { Dimensions, KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View, BackHandler, Platform } from "react-native";
 import { Video, ResizeMode } from 'expo-av';
 import "../styles";
 import Loading from "../components/Loading";
@@ -18,6 +18,9 @@ import { FlatList } from "react-native-gesture-handler";
 import { postComment } from "../lib/fetchUser";
 import Toast from 'react-native-toast-message';
 import AppLovinMAX from 'react-native-applovin-max'
+import * as FileSystem from 'expo-file-system';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
 
 interface videoUri {
     url: string;
@@ -65,8 +68,64 @@ interface episode {
 
 const interstitialId = "340571338666a7bb"
 
+function truncateText(text, long) {
+    const words = text.split(" ");
+    if (words.length > long) {
+        return words.slice(0, long - 1).join(" ") + " ...";
+    }
+    return text;
+}
+
+function getRelativeTime(isoDate: string) {
+    const dateObject: any = new Date(isoDate);
+    const currentDate: any = new Date();
+
+    const timeDifferenceInSeconds = Math.floor((currentDate - dateObject) / 1000);
+
+    if (timeDifferenceInSeconds < 60) {
+        return 'now';
+    } else if (timeDifferenceInSeconds < 3600) {
+        const minutes = Math.floor(timeDifferenceInSeconds / 60);
+        return `${minutes}m`;
+    } else if (timeDifferenceInSeconds < 86400) {
+        const hours = Math.floor(timeDifferenceInSeconds / 3600);
+        return `${hours}h`;
+    } else if (timeDifferenceInSeconds < 604800) {
+        const days = Math.floor(timeDifferenceInSeconds / 86400);
+        return `${days}d`;
+    } else if (timeDifferenceInSeconds >= 604800) {
+        const weeks = Math.floor(timeDifferenceInSeconds / 604800);
+        return `${weeks}w`;
+    }
+}
+
+async function schedulePushNotification(title: string, body: string, data: any) {
+    await Notifications.scheduleNotificationAsync({
+        content: {
+            title: title,
+            body: body,
+            data: data,
+        },
+        trigger: { seconds: 2 },
+    });
+}
+
+async function registerForPushNotificationsAsync() {
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+
+    if (existingStatus !== 'granted') return null
+
+    const token = (await Notifications.getExpoPushTokenAsync()).data
+
+    return token;
+}
+
 export default function Watch({ navigation, route }) {
     useKeepAwake();
+
+    const [expoPushToken, setExpoPushToken] = useState('');
+    const notificationListener = useRef();
+    const responseListener = useRef();
 
     const [currentId, setCurrentId] = useState()
     const [videoUri, setVideoUri] = useState<videoUri>()
@@ -113,6 +172,10 @@ export default function Watch({ navigation, route }) {
     const loadInterstitial = () => {
         AppLovinMAX.loadInterstitial(interstitialId);
     }
+
+    useEffect(() => {
+        registerForPushNotificationsAsync().then(token => setExpoPushToken(token));
+    }, []);
 
     useEffect(() => {
         initializeInterstitialAds()
@@ -249,35 +312,26 @@ export default function Watch({ navigation, route }) {
         setLoading(false)
     }
 
-    function truncateText(text, long) {
-        const words = text.split(" ");
-        if (words.length > long) {
-            return words.slice(0, long - 1).join(" ") + " ...";
-        }
-        return text;
-    }
+    async function downloadEpisode() {
+        // await FileSystem.makeDirectoryAsync(FileSystem.documentDirectory + "testing").catch()
 
-    function getRelativeTime(isoDate: string) {
-        const dateObject: any = new Date(isoDate);
-        const currentDate: any = new Date();
+        const downloadResumable = FileSystem.createDownloadResumable(
+            'http://techslides.com/demos/sample-videos/small.mp4',
+            FileSystem.documentDirectory + 'testing/small.mp4',
+            {},
+        );
 
-        const timeDifferenceInSeconds = Math.floor((currentDate - dateObject) / 1000);
+        const { uri } = await downloadResumable.downloadAsync();
 
-        if (timeDifferenceInSeconds < 60) {
-            return 'now';
-        } else if (timeDifferenceInSeconds < 3600) {
-            const minutes = Math.floor(timeDifferenceInSeconds / 60);
-            return `${minutes}m`;
-        } else if (timeDifferenceInSeconds < 86400) {
-            const hours = Math.floor(timeDifferenceInSeconds / 3600);
-            return `${hours}h`;
-        } else if (timeDifferenceInSeconds < 604800) {
-            const days = Math.floor(timeDifferenceInSeconds / 86400);
-            return `${days}d`;
-        } else if (timeDifferenceInSeconds >= 604800) {
-            const weeks = Math.floor(timeDifferenceInSeconds / 604800);
-            return `${weeks}w`;
-        }
+        FileSystem.readDirectoryAsync(FileSystem.documentDirectory + 'testing/').then(data => {
+            console.log(data)
+        })
+
+        // FileSystem.readAsStringAsync(uri, {
+        //     encoding: "base64"
+        // }).then(data => {
+        //     console.log(data)
+        // })
     }
 
     if (!data || !videoUri) {
@@ -381,6 +435,10 @@ export default function Watch({ navigation, route }) {
 
                     />
                 </ScrollView>
+
+                <TouchableOpacity onPress={() => downloadEpisode()} className="w-full py-2 bg-[#6B53FE] mt-6 rounded-md">
+                    <Text className="text-center font-bold text-white">Download</Text>
+                </TouchableOpacity>
 
                 <View className="mt-6">
                     <Text className="text-white text-lg font-bold">Comments - {data.comments.length}</Text>
