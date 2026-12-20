@@ -71,7 +71,7 @@
     "react-native-webview": "11.26.0"
   },
   "devDependencies": {
-    "@babel/core": "7.22.5",
+    "@babel/core": "7.29.21",
     "@expo/webpack-config": "^18.0.1",
     "@types/react": "~18.0.27",
     "autoprefixer": "^10.4.8",
